@@ -1,0 +1,67 @@
+# tollgate configuration. Copy to config.yaml and adjust.
+# ${VAR} and ${VAR:-default} are read from the environment: keep provider secrets out of this file.
+
+redis_url: ${REDIS_URL:-redis://localhost:6379/0}
+
+providers:
+  openai:
+    type: openai                 # also any OpenAI-compatible API: Groq, Together, vLLM, Ollama...
+    base_url: https://api.openai.com/v1
+    api_key: ${OPENAI_API_KEY:-}
+    timeout_s: 60
+  anthropic:
+    type: anthropic
+    base_url: https://api.anthropic.com
+    api_key: ${ANTHROPIC_API_KEY:-}
+  local:
+    type: mock                   # no network: echoes the prompt; good for wiring up clients
+
+# Clients ask for a route name as their "model". Targets are tried in order.
+# Replace the model ids with the ones you use; these are examples.
+routes:
+  smart:
+    targets:
+      - { provider: anthropic, model: claude-sonnet-5-5 }
+      - { provider: openai, model: gpt-5.6 }
+  fast:
+    targets:
+      - { provider: openai, model: gpt-5.6-mini }
+      - { provider: anthropic, model: claude-haiku-5-5 }
+    default_max_tokens: 512      # used when a request doesn't set max_tokens
+  echo:
+    targets:
+      - { provider: local, model: echo }
+
+# USD per 1M tokens. Example numbers: copy the current ones from your providers' price pages.
+# A model with no entry is treated as free (e.g. self-hosted).
+prices:
+  claude-sonnet-5-5: { input: 3.0, output: 15.0 }
+  claude-haiku-5-5: { input: 1.0, output: 5.0 }
+  gpt-5.6: { input: 2.5, output: 10.0 }
+  gpt-5.6-mini: { input: 0.25, output: 2.0 }
+
+# Create keys with `tollgate-keygen <name>`. Only the SHA-256 is stored here (quoted, so YAML keeps it a string).
+keys:
+  - name: search-team
+    key_sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+    rpm: 120
+    daily_budget_usd: 20
+  - name: playground
+    key_sha256: "1111111111111111111111111111111111111111111111111111111111111111"
+    rpm: 20
+    daily_budget_usd: 1
+    routes: [fast, echo]
+
+cache:
+  enabled: true
+  ttl_s: 3600
+  shared_between_keys: false
+
+retry:
+  attempts_per_target: 2
+  base_delay_s: 0.25
+  max_delay_s: 4
+
+breaker:
+  failure_threshold: 5
+  cooldown_s: 30

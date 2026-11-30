@@ -1,0 +1,61 @@
+# Demo setup for docker compose: two simulated providers, so everything works without API keys.
+# "sim-primary" is fast but fails 15% of the time; "sim-backup" is slower and reliable.
+# Set OPENAI_API_KEY / ANTHROPIC_API_KEY to try the real routes as well.
+
+redis_url: ${REDIS_URL:-redis://redis:6379/0}
+
+providers:
+  sim-primary:
+    type: mock
+    latency_ms: 180
+    latency_jitter_ms: 120
+    fail_rate: ${SIM_FAIL_RATE:-0.15}   # set SIM_FAIL_RATE=1 to drill a full outage
+  sim-backup:
+    type: mock
+    latency_ms: 420
+    latency_jitter_ms: 150
+  openai:
+    type: openai
+    base_url: https://api.openai.com/v1
+    api_key: ${OPENAI_API_KEY:-}
+  anthropic:
+    type: anthropic
+    api_key: ${ANTHROPIC_API_KEY:-}
+
+routes:
+  demo:
+    targets:
+      - { provider: sim-primary, model: sim-large }
+      - { provider: sim-backup, model: sim-small }
+  smart:
+    targets:
+      - { provider: anthropic, model: claude-sonnet-5-5 }
+      - { provider: openai, model: gpt-5.6 }
+
+prices:
+  sim-large: { input: 3.0, output: 15.0 }
+  sim-small: { input: 0.5, output: 2.0 }
+  claude-sonnet-5-5: { input: 3.0, output: 15.0 }
+  gpt-5.6: { input: 2.5, output: 10.0 }
+
+keys:
+  # API key: tg-demo-team-key
+  - name: team
+    key_sha256: "a887e78ce0aeb2bc2a0b1d98d9176a000e7c3c8056c95a56f961f54764226d00"
+    rpm: 600
+    daily_budget_usd: 50
+  # API key: tg-demo-intern-key (small budget and rate limit, to see refusals on the dashboard)
+  - name: intern
+    key_sha256: "da2e996cba68b491cfd87fa937b80da114ea544b1bd361699e06b0618c0514fd"
+    rpm: 30
+    daily_budget_usd: 0.05
+    routes: [demo]
+
+retry:
+  attempts_per_target: 2
+  base_delay_s: 0.1
+  max_delay_s: 1
+
+breaker:
+  failure_threshold: 5
+  cooldown_s: 15
