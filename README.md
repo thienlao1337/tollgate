@@ -13,6 +13,8 @@ official OpenAI SDK: change the `base_url`, nothing else.
 
 <sub>The bundled Grafana dashboard during the outage drill described [below](#outage-drill): the primary provider failed every call for two minutes.</sub>
 
+> **How this was built:** developed with Claude Code as a coding agent; the architecture, the review of every change and the tests are my responsibility.
+
 ## Why
 
 Once a team has more than one service calling LLMs, the same problems show up in each of them:
