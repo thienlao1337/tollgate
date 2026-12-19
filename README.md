@@ -62,6 +62,15 @@ Without Docker: `pip install -e .`, start Redis, copy [`config.example.yaml`](co
 `config.yaml`, then `python -m tollgate`. Create API keys with `tollgate-keygen <name>`: only the
 SHA-256 of a key is stored in the config.
 
+| Variable | Default | Used for |
+|---|---|---|
+| `TOLLGATE_CONFIG` | `config.yaml` (`/etc/tollgate/config.yaml` in Docker) | path to the YAML config |
+| `HOST` / `PORT` | `0.0.0.0` / `8080` | where the gateway listens |
+| `LOG_LEVEL` | `info` | any case: `info`, `INFO`, `warning` |
+| `REDIS_URL`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, ... | | read by the config file through `${VAR}` / `${VAR:-default}` |
+
+Empty variables count as unset.
+
 ## How a request flows
 
 ```mermaid
@@ -189,7 +198,7 @@ pip install -e ".[dev]"
 pytest -q        # needs redis-server on PATH, or REDIS_URL
 ```
 
-59 tests, run in CI with ruff and a container smoke test:
+63 tests, run in CI with ruff and a container smoke test:
 
 - **Real Redis, not a fake.** The limiter and budgets are Lua scripts; a fake would test the fake.
   Concurrency tests fire 50 requests at a 10-request bucket and 30 reservations at a 7-request budget.

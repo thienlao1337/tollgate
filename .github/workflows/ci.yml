@@ -36,8 +36,11 @@ jobs:
         run: |
           docker network create t
           docker run -d --name redis --network t redis:7-alpine
-          docker run -d --name gw --network t -p 8080:8080 -e REDIS_URL=redis://redis:6379/0 \
+          docker run -d --name gw --network t -p 8080:8080 -e REDIS_URL=redis://redis:6379/0 -e LOG_LEVEL=info \
             -v "$PWD/deploy/config.demo.yaml:/etc/tollgate/config.yaml:ro" tollgate
           for i in $(seq 30); do curl -sf localhost:8080/healthz && break; sleep 1; done
           curl -sf localhost:8080/v1/chat/completions -H 'authorization: Bearer tg-demo-team-key' \
             -H 'content-type: application/json' -d '{"model":"demo","messages":[{"role":"user","content":"hi"}]}'
+          # Docker's own HEALTHCHECK must agree that the container is healthy.
+          for i in $(seq 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' gw)" = healthy ] && break; sleep 2; done
+          docker inspect -f '{{.State.Health.Status}}' gw | grep -qx healthy || { docker logs gw; exit 1; }
