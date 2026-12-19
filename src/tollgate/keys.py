@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import secrets
 
 
@@ -22,7 +23,9 @@ def main() -> None:
     key, digest = new_key()
     print(f"API key (shown once, give it to the client): {key}\n")
     print("Add to the 'keys' list in your config:\n")
-    print(f"  - name: {args.name}")
+    # A JSON string is a valid double-quoted YAML scalar: names like "ops: prod" or "#team"
+    # would otherwise break the YAML or turn into a comment.
+    print(f"  - name: {json.dumps(args.name, ensure_ascii=False)}")
     print(f'    key_sha256: "{digest}"')
     print(f"    rpm: {args.rpm}")
     if args.daily_budget_usd is not None:
