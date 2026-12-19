@@ -235,7 +235,7 @@ src/tollgate/
   metrics.py        Prometheus metrics
 deploy/             demo config, Prometheus and Grafana provisioning
 scripts/            demo traffic generator, benchmark
-tests/              59 tests
+tests/              63 tests
 ```
 
 ## License
