@@ -52,6 +52,19 @@ async def test_invalid_body_is_a_400(gateway):
         assert r.status_code == 400
 
 
+async def test_unencodable_text_is_a_client_error_not_a_provider_failure(gateway, upstream):
+    """Lone surrogates are valid JSON but not UTF-8; they must not trip the shared breaker."""
+    upstream.always("openai.test", openai_ok())
+    bad = json.dumps(chat(content="\ud83d")).encode()
+    async with gateway() as (client, _):
+        for _ in range(5):
+            r = await client.post("/v1/chat/completions", content=bad, headers={"content-type": "application/json"})
+            assert r.status_code == 400
+        r = await client.post("/v1/chat/completions", json=chat())
+        assert r.status_code == 200
+        assert len(upstream.calls_to("openai.test")) == 1
+
+
 # ---------------------------------------------------------------- happy paths
 
 

@@ -98,7 +98,12 @@ class Gateway:
         key = self.authenticate(request)
         request.state.key_label = key.name
         try:
-            chat = ChatRequest.model_validate(await request.json())
+            body = await request.json()
+            # JSON may carry lone surrogates ("\ud83d") that no upstream can encode. Caught later,
+            # the encoding error would count as a provider failure, and a few such requests from
+            # one client would open the breaker for every key. UnicodeEncodeError is a ValueError.
+            json.dumps(body, ensure_ascii=False).encode("utf-8")
+            chat = ChatRequest.model_validate(body)
         except (ValidationError, ValueError) as exc:
             raise errors.bad_request(f"Invalid request body: {exc}") from exc
 
