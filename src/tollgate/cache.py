@@ -19,7 +19,7 @@ _IGNORED_FIELDS = {"stream", "stream_options", "user", "metadata"}
 
 
 def is_cacheable(request: ChatRequest) -> bool:
-    return not request.stream and request.temperature == 0 and request.model_extra.get("n", 1) == 1
+    return not request.stream and request.temperature == 0 and (request.model_extra or {}).get("n", 1) == 1
 
 
 def cache_key(request: ChatRequest, scope: str) -> str:

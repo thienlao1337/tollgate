@@ -198,7 +198,7 @@ pip install -e ".[dev]"
 pytest -q        # needs redis-server on PATH, or REDIS_URL
 ```
 
-63 tests, run in CI with ruff and a container smoke test:
+63 tests, run in CI with ruff, mypy and a container smoke test:
 
 - **Real Redis, not a fake.** The limiter and budgets are Lua scripts; a fake would test the fake.
   Concurrency tests fire 50 requests at a 10-request bucket and 30 reservations at a 7-request budget.

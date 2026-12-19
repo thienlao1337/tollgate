@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import random
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from typing import Any
 
 from tollgate.providers.base import RETRYABLE_STATUSES, Completion, ProviderError
@@ -65,7 +65,7 @@ class MockProvider:
 
     async def stream(
         self, request: ChatRequest, model: str, default_max_tokens: int, usage: Usage
-    ) -> AsyncIterator[dict[str, Any]]:
+    ) -> AsyncGenerator[dict[str, Any], None]:
         await self._wait_or_fail()
         words = self._reply(request).split()
         usage.prompt_tokens = estimate_prompt_tokens(request)

@@ -7,7 +7,7 @@ calls) Anthropic -> OpenAI. The translation functions are pure, so they're teste
 from __future__ import annotations
 
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from typing import Any
 
 import httpx
@@ -273,7 +273,7 @@ class AnthropicProvider:
 
     async def stream(
         self, request: ChatRequest, model: str, default_max_tokens: int, usage: Usage
-    ) -> AsyncIterator[dict[str, Any]]:
+    ) -> AsyncGenerator[dict[str, Any], None]:
         body = to_anthropic(request, model, default_max_tokens)
         body["stream"] = True
         translator = StreamTranslator(request.model, usage)

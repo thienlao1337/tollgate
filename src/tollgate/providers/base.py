@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 from typing import Any, Protocol
@@ -91,7 +91,7 @@ class Provider(Protocol):
 
     def stream(
         self, request: ChatRequest, model: str, default_max_tokens: int, usage: Usage
-    ) -> AsyncIterator[dict[str, Any]]:
+    ) -> AsyncGenerator[dict[str, Any], None]:
         """Yield OpenAI `chat.completion.chunk` dicts; fill `usage` as token counts arrive."""
         ...
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from typing import Any
 
 import httpx
@@ -42,7 +42,7 @@ class OpenAIProvider:
 
     async def stream(
         self, request: ChatRequest, model: str, default_max_tokens: int, usage: Usage
-    ) -> AsyncIterator[dict[str, Any]]:
+    ) -> AsyncGenerator[dict[str, Any], None]:
         body = request.upstream_body(model)
         body["stream"] = True
         # Always ask for usage so budgets are charged correctly; the gateway decides whether

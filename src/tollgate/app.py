@@ -305,8 +305,8 @@ def create_app(
             route_label = getattr(request.state, "route_label", "unknown")
             gw.metrics.requests.labels(key_label, route_label, str(status)).inc()
 
-    @app.get("/v1/models")
-    async def models(request: Request) -> dict[str, Any]:
+    @app.get("/v1/models", response_model=None)
+    async def models(request: Request) -> dict[str, Any] | JSONResponse:
         gw = gateway(request)
         try:
             key = gw.authenticate(request)
